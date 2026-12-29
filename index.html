@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MTSCC Integrated Portals</title>
+<style>
+:root{--g:#104b39;--gd:#092d23;--gold:#d7ad58;--bg:#f4f7f5;--line:#dce6df}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Arial,sans-serif;background:var(--bg);color:#24352d}
+header{background:linear-gradient(120deg,var(--gd),var(--g));color:white;padding:25px 5%;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:clamp(20px,3vw,30px)}header p{margin:5px 0}
+main{max-width:1100px;width:92%;margin:28px auto}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin:18px 0}
+h2,h3{color:var(--g)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{margin:0}.card p{color:#66766d;font-size:14px}
+label{display:block;font-weight:bold;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:7px;font:inherit}
+textarea{min-height:95px}.btn{background:var(--g);color:white;border:0;border-radius:7px;padding:11px 16px;font-weight:bold;cursor:pointer;margin-top:12px}
+.btn.alt{background:#e8eee9;color:var(--g)}.hidden{display:none!important}.notice{background:#fff6df;padding:12px;border-left:4px solid var(--gold);margin:12px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}nav button{border:1px solid var(--line);background:white;padding:9px;border-radius:7px;cursor:pointer;color:var(--g)}
+small{color:#64746b}.status{padding:10px 0;min-height:25px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<header>
+<h1>MTSCC Integrated Institutional Portals</h1>
+<p>Mustapha Technical Skills and Creativity Center for Science and Islamic Study</p>
+</header>
+<main>
+<div class="panel">
+<h2>Secure Portal Access</h2>
+<p>Sign in with the account created or approved by MTSCC administration.</p>
+<div class="grid">
+<div><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+<div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+</div>
+<button class="btn" id="login">Sign in</button>
+<button class="btn alt hidden" id="logout">Sign out</button>
+<div class="status" id="authStatus" role="status"></div>
+<div id="whoami"></div>
+</div>
+
+<div class="panel">
+<h2>Public Application Centre</h2>
+<p>These forms create an application for review. They do not automatically create user accounts or grant admission, employment or clinical privileges.</p>
+<div class="grid">
+<div class="card"><h3>Administrative Staff</h3><p>Apply for institutional administrative and support roles.</p><button class="btn" data-form="staff">Open application</button></div>
+<div class="card"><h3>Teacher / Instructor</h3><p>Apply to teach academic subjects or technical skills.</p><button class="btn" data-form="teacher">Open application</button></div>
+<div class="card"><h3>Student Admission Interest</h3><p>Express interest in formal school or institute programmes.</p><button class="btn" data-form="student">Open application</button></div>
+<div class="card"><h3>Parent Portal Access</h3><p>Request parent/guardian account verification.</p><button class="btn" data-form="parent_access">Open request</button></div>
+<div class="card"><h3>Talent & Skills</h3><p>Apply for skills training, register an existing talent, instructor interest or innovation.</p><button class="btn" data-form="skills">Open registration</button></div>
+<div class="card"><h3>Clinical & Pharmaceutical Center</h3><p>Institutional, professional, research and development enquiries only.</p><button class="btn" data-form="clinical_enquiry">Open enquiry</button></div>
+</div>
+</div>
+
+<section class="panel hidden" id="applicationPanel">
+<h2 id="applicationTitle">Application</h2>
+<form id="applicationForm">
+<div class="grid">
+<div><label>Full name *</label><input name="fullName" required maxlength="180"></div>
+<div><label>Email *</label><input name="email" type="email" required maxlength="254"></div>
+<div><label>Phone</label><input name="phone" maxlength="40"></div>
+<div id="applicationTypeField"><label>Application pathway / area</label><select name="pathway" id="pathway"></select></div>
+<div id="categoryField" class="hidden"><label>Main skills category</label><select name="category" id="category"></select></div>
+<div id="specializationField" class="hidden"><label>Specific specialization</label><select name="specialization" id="specialization"></select></div>
+<div id="levelField" class="hidden"><label>Current skill level</label><select name="skillLevel"><option>Beginner</option><option>Basic</option><option>Intermediate</option><option>Advanced</option><option>Professional</option></select></div>
+<div id="programmeField" class="hidden"><label>Programme / class</label><input name="programme"></div>
+<div id="guardianField" class="hidden"><label>Student name / admission number</label><input name="studentReference"></div>
+<div id="qualificationField" class="hidden"><label>Qualification / experience</label><input name="qualification"></div>
+<div id="relationshipField" class="hidden"><label>Relationship to student</label><select name="relationship"><option>Father</option><option>Mother</option><option>Legal Guardian</option><option>Other authorized guardian</option></select></div>
+</div>
+<label>Description / learning goals / enquiry details</label><textarea name="description" maxlength="4000"></textarea>
+<label>Portfolio or project link (optional)</label><input name="portfolio" type="url">
+<button class="btn" type="submit">Submit application</button>
+<button class="btn alt" type="button" id="closeApplication">Close</button>
+<div class="status" id="applicationStatus"></div>
+</form>
+</section>
+
+<div class="panel hidden" id="dashboard">
+<h2 id="dashboardTitle">Portal Dashboard</h2>
+<nav id="dashboardNav"></nav>
+<div id="dashboardContent"></div>
+</div>
+
+<div class="notice">Privacy and safety: do not submit patient-identifiable information, diagnoses, prescriptions or medical records through this institutional enquiry portal. The Clinical & Pharmaceutical Center must not provide regulated services until the required Nigerian approvals and licensed professional arrangements are in place.</div>
+<p><small>MTSCC system prototype. Keep the original public homepage and its Pi authentication code unchanged. The main website can link to this portal after deployment.</small></p>
+</main>
+<script>
+const API = window.MTSCC_API_URL || "";
+let token = sessionStorage.getItem("mtscc_token") || "";
+let currentUser = null, applicationType = "";
+const $ = id => document.getElementById(id);
+const specializations = {
+"Electrical & Electronics":["Electrical installation and house wiring","Industrial electrical systems","Electronics repair and maintenance","Electronic circuit design","Solar electrical installation","Inverter and battery systems","Generator maintenance","Electrical motor rewinding","PLC and industrial automation","Electrical safety and testing","Telecommunications and networking","Embedded systems and microcontrollers"],
+"Mechanical Engineering":["Mechanical fitting and fabrication","Welding and metalwork","Lathe and machining operations","CNC machining","Hydraulics and pneumatics","Mechanical maintenance","CAD and engineering design"],
+"Computer Science & ICT":["Computer hardware repair","Software development","Web development","Mobile app development","Cybersecurity","Networking and system administration","Database management","Artificial intelligence","Data science"],
+"Renewable Energy":["Solar installation","Solar system design","Solar maintenance","Inverter systems","Battery technology","Wind energy","Biogas technology","Energy management"],
+"Construction & Building":["Masonry","Carpentry and furniture","Plumbing","Welding and structural steel","Building drawing","Quantity surveying","Painting and decoration"],
+"Agriculture & Food Technology":["Crop production","Animal husbandry","Poultry farming","Fish farming","Agricultural machinery","Food processing","Irrigation"],
+"Automotive Technology":["Vehicle mechanical repair","Auto electrical systems","Vehicle diagnostics","Automotive electronics","Hybrid and electric vehicles","Bodywork and painting","Motorcycle repair"],
+"Creative Arts & Design":["Graphic design","Photography","Videography","Video editing","Fashion design","Animation","Product design"],
+"Business & Entrepreneurship":["Entrepreneurship","Digital marketing","E-commerce","Accounting","Business management","Financial literacy","Project management"],
+"Science & Research":["Physics practical skills","Chemistry laboratory skills","Biology and biotechnology","Research methods","Laboratory instrumentation","Environmental science","Robotics"],
+"Healthcare & Public Health":["Public health education","Health information management","Medical laboratory science education","Pharmaceutical sciences education","Community health education","Health research"],
+"Other":["Other technical or professional skill"]
+};
+const categories = Object.keys(specializations);
+function api(path, options={}) {
+  options.headers = {...(options.headers||{}), ...(token?{Authorization:"Bearer "+token}:{})};
+  if(options.body) options.headers["Content-Type"]="application/json";
+  return fetch(API+path,options).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Request failed");return d;});
+}
+$("login").onclick=async()=>{
+  $("authStatus").textContent="Signing in...";
+  try{const d=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:$("email").value,password:$("password").value})});
+    token=d.token;sessionStorage.setItem("mtscc_token",token);currentUser=d.user;$("authStatus").textContent="Signed in.";showDashboard();
+  }catch(e){$("authStatus").textContent=e.message;}
+};
+$("logout").onclick=()=>{token="";currentUser=null;sessionStorage.removeItem("mtscc_token");$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("login").classList.remove("hidden");$("whoami").textContent="";$("authStatus").textContent="Signed out.";};
+document.querySelectorAll("[data-form]").forEach(b=>b.onclick=()=>openApplication(b.dataset.form));
+$("closeApplication").onclick=()=>$("applicationPanel").classList.add("hidden");
+function openApplication(type){
+ applicationType=type;$("applicationPanel").classList.remove("hidden");$("applicationForm").reset();
+ ["categoryField","specializationField","levelField","programmeField","guardianField","qualificationField","relationshipField"].forEach(id=>$(id).classList.add("hidden"));
+ const pathways={
+ staff:["Administrative Officer","Secretary","Accountant","HR Officer","ICT Officer","Records Officer","Other"],
+ teacher:["Primary Teacher","Secondary Teacher","Science Teacher","Technical Instructor","Islamic Studies Teacher","Other"],
+ student:["Primary Education","Junior Secondary","Senior Secondary","Technical Skills Institute","Science and Technology","Islamic Studies","Online Learning"],
+ parent_access:["Parent access request"],
+ skills:["Learn a new skill","Register existing skill/talent","Apply as skills instructor","Register invention/innovation"],
+ clinical_enquiry:["Clinical services development","Pharmaceutical sciences","Medical laboratory development","Public health research","Professional employment","Academic partnership","Other"]
+ };
+ $("pathway").innerHTML=pathways[type].map(x=>`<option>${x}</option>`).join("");
+ $("applicationTypeField").classList.toggle("hidden",type==="student");
+ if(type==="skills"){
+  ["categoryField","specializationField","levelField"].forEach(id=>$(id).classList.remove("hidden"));
+  $("category").innerHTML=categories.map(x=>`<option>${x}</option>`).join("");populateSpecializations();
+ }else if(type==="student"){$("programmeField").classList.remove("hidden");}
+ else if(type==="parent_access"){$("guardianField").classList.remove("hidden");$("relationshipField").classList.remove("hidden");}
+ else if(type==="teacher"||type==="staff"){$("qualificationField").classList.remove("hidden");}
+ $("applicationTitle").textContent=({staff:"Administrative Staff Application",teacher:"Teacher / Instructor Application",student:"Student Admission Interest",parent_access:"Parent Portal Access Request",skills:"Talent and Skills Registration",clinical_enquiry:"Clinical & Pharmaceutical Center Enquiry"})[type];
+ $("applicationStatus").textContent="";
+ $("applicationPanel").scrollIntoView({behavior:"smooth"});
+}
+function populateSpecializations(){
+ const list=specializations[$("category").value]||[];
+ $("specialization").innerHTML=list.map(x=>`<option>${x}</option>`).join("");
+}
+$("category").onchange=populateSpecializations;
+$("applicationForm").onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.target),v=Object.fromEntries(f.entries());
+ const payload={pathway:v.pathway,category:v.category,specialization:v.specialization,skillLevel:v.skillLevel,programme:v.programme,studentReference:v.studentReference,qualification:v.qualification,relationship:v.relationship,description:v.description,portfolio:v.portfolio,area:v.pathway};
+ try{const d=await api("/api/applications",{method:"POST",body:JSON.stringify({applicationType,fullName:v.fullName,email:v.email,phone:v.phone,payload})});
+ $("applicationStatus").textContent="Received. Reference: "+d.application.id+" — status: "+d.application.status+". This is not an admission or employment offer.";
+ e.target.reset();
+ }catch(err){$("applicationStatus").textContent=err.message;}
+};
+async function showDashboard(){
+ $("login").classList.add("hidden");$("logout").classList.remove("hidden");$("dashboard").classList.remove("hidden");
+ $("whoami").textContent=currentUser.fullName+" — "+currentUser.role;
+ $("dashboardTitle").textContent=currentUser.role.replaceAll("_"," ").toUpperCase()+" PORTAL";
+ const actions={
+ super_admin:["Overview","Applications","Create account","Announcements"],
+ admin_staff:["Overview","Applications","Announcements"],
+ teacher:["Students","Attendance","Results","Announcements"],
+ parent:["My children","Announcements"],
+ student:["My profile","Announcements"],
+ skills_applicant:["My applications"],
+ clinical_staff:["Clinical enquiries","Announcements"]
+ };
+ $("dashboardNav").innerHTML=(actions[currentUser.role]||[]).map(x=>`<button data-action="${x}">${x}</button>`).join("");
+ $("dashboardNav").querySelectorAll("button").forEach(b=>b.onclick=()=>loadAction(b.dataset.action));
+ await loadAction((actions[currentUser.role]||["Overview"])[0]);
+}
+async function loadAction(action){
+ const c=$("dashboardContent");c.textContent="Loading...";
+ try{
+  if(action==="Overview"){
+   const d=await api("/api/admin/summary");c.innerHTML="<h3>Application counts</h3>"+table(d.counts);
+  }else if(action==="Applications"){
+   const d=await api("/api/admin/applications");c.innerHTML="<h3>Applications</h3>"+table(d.applications);
+  }else if(action==="Clinical enquiries"){
+   const d=await api("/api/clinical/enquiries");c.innerHTML="<h3>Clinical & Pharmaceutical Center enquiries</h3>"+table(d.enquiries);
+  }else if(action==="My children"){
+   const d=await api("/api/parent/children");c.innerHTML="<h3>Verified linked children</h3>"+table(d.children);
+  }else if(action==="Students"){
+   const d=await api("/api/teacher/students");c.innerHTML="<h3>Student list</h3>"+table(d.students);
+  }else if(action==="Create account"){
+   c.innerHTML=`<h3>Create authorized account</h3><form id="createUser"><label>Full name</label><input name="fullName" required><label>Email</label><input name="email" type="email" required><label>Role</label><select name="role">${["admin_staff","teacher","student","parent","skills_applicant","clinical_staff"].map(x=>`<option>${x}</option>`).join("")}</select><label>Temporary password (12+ characters)</label><input name="password" type="password" minlength="12" required><button class="btn">Create account</button></form><p id="createStatus"></p>`;
+   $("createUser").onsubmit=async e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.target));await api("/api/admin/users",{method:"POST",body:JSON.stringify(v)});$("createStatus").textContent="Account created.";}catch(err){$("createStatus").textContent=err.message;}};
+  }else if(action==="Announcements"){
+   c.innerHTML=`<h3>Published announcements</h3><p>Announcement management is available to authorized administrators.</p>`;
+  }else if(action==="Attendance"||action==="Results"){
+   c.innerHTML=`<h3>${action}</h3><p>Use the authenticated API endpoints to record ${action.toLowerCase()}. A role-specific data-entry interface is the next UI iteration.</p>`;
+  }else if(action==="My applications"||action==="My profile"){
+   c.innerHTML="<p>Your role-specific records will appear here as they are linked and verified by MTSCC administration.</p>";
+  }else{c.innerHTML="<p>No records available.</p>";}
+ }catch(e){c.textContent=e.message;}
+}
+function table(rows){
+ if(!rows||!rows.length)return "<p>No records found.</p>";
+ const keys=Object.keys(rows[0]);
+ return "<div style='overflow:auto'><table><thead><tr>"+keys.map(k=>`<th>${esc(k)}</th>`).join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+keys.map(k=>`<td>${esc(typeof r[k]==="object"?JSON.stringify(r[k]):String(r[k]??""))}</td>`).join("")+"</tr>").join("")+"</tbody></table></div>";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+if(token){api("/api/auth/me").then(d=>{currentUser=d.user;showDashboard();}).catch(()=>{token="";sessionStorage.removeItem("mtscc_token");});}
+</script>
+</body>
+</html>
